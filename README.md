@@ -15,9 +15,9 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 - **ملاحظة:** يتطلب وجود `ffmpeg` وخطوط عربية (`fonts-noto-core`).
 
 ## رفع الخادم على السحابة (باستخدام `Dockerfile` الجاهز)
-يمكنك رفع مجلد `ad-studio` مباشرة على:
-- **Railway** أو **Render** أو **Fly.io** أو أي **VPS** يدعم Docker.
-- بعد النشر ستحصل على رابط مثل: `https://your-mashhad-server.up.railway.app`
+- **نشر بنقرة واحدة على Render:** [Deploy to Render](https://render.com/deploy?repo=https://github.com/gebril999/mashhad-ad-studio)
+- أو على **Railway** / **Fly.io** / أي **VPS** يدعم Docker.
+- بعد النشر ستحصل على رابط مثل: `https://mashhad-ad-studio.onrender.com`
 - افتح تطبيق **مِشهد** على هاتفك → تبويب **«الخادم»** → الصق الرابط واضغط **«اختبار وحفظ الربط»**.
 
 ## مفاتيح API الاختيارية (تُحفظ على الخادم فقط)
