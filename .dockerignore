@@ -1,0 +1,6 @@
+data/projects/
+data/settings.json
+__pycache__/
+*.pyc
+.env
+.venv/

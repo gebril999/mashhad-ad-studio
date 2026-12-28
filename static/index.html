@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مِشهد — استوديو إنتاج الإعلانات بالذكاء الاصطناعي</title>
+  <meta name="description" content="استوديو عربي متكامل لإنتاج الإعلانات والفيديوهات بالذكاء الاصطناعي من فكرة واحدة، مع ربط محركات متعددة والتبديل التلقائي للبدائل المجانية." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23111317'/%3E%3Crect x='2' y='2' width='24' height='24' rx='6' fill='none' stroke='%23f4f2ed' stroke-width='1.5'/%3E%3Cpath d='M9 18V10l5 4 5-4v8' fill='none' stroke='%23f4f2ed' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='20.5' r='1.4' fill='%23e5a94c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Top Studio Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M9 18V10l5 4 5-4v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14" cy="20.5" r="1.2" fill="#E5A94C"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">مِشهد</span>
+        <span class="brand-sub">AI AD STUDIO</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="أقسام الاستوديو">
+      <button id="tab-studio" class="nav-tab active" role="tab" aria-selected="true" data-view="studio">
+        الاستوديو
+      </button>
+      <button id="tab-library" class="nav-tab" role="tab" aria-selected="false" data-view="library">
+        مكتبة الإعلانات
+        <span id="library-count" class="nav-count">0</span>
+      </button>
+      <button id="tab-engines" class="nav-tab" role="tab" aria-selected="false" data-view="engines">
+        محركات الذكاء
+      </button>
+    </nav>
+
+    <div class="topbar-status">
+      <button id="router-status-btn" class="status-trigger" type="button" title="عرض حالة المحركات والتبديل التلقائي">
+        <span class="status-dot"></span>
+        <span id="router-status-label">التبديل الذكي مفعّل</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Application Views -->
+  <main class="workspace">
+    <!-- ═══════════════════ STUDIO VIEW ═══════════════════ -->
+    <section id="view-studio" class="view active" aria-label="مساحة إنتاج الإعلانات">
+      <div class="studio-grid">
+        <!-- Right Rail: Single-Idea Composer (RTL Start) -->
+        <aside class="composer-rail" aria-label="إعدادات الإعلان">
+          <div class="rail-header">
+            <h1>إعلان متكامل من فكرة واحدة</h1>
+            <p>اكتب فكرتك فقط، وسيتولى مِشهد السيناريو، التعليق الصوتي، المشاهد، والمونتاج النهائي.</p>
+          </div>
+
+          <form id="ad-form" class="composer-form">
+            <div class="field">
+              <div class="field-top">
+                <label for="idea-input">فكرة الإعلان</label>
+                <button type="button" id="surprise-btn" class="text-action">اقتراح فكرة</button>
+              </div>
+              <textarea
+                id="idea-input"
+                rows="3"
+                required
+                placeholder="مثال: عطر شرقي فاخر برائحة العود والعنبر يناسب الأمسيات الهادئة ويترك أثراً لا يُنسى..."
+              ></textarea>
+              <div class="idea-chips" aria-label="أفكار جاهزة للتجربة">
+                <button type="button" class="chip" data-idea="عطر شرقي فاخر بنفحات العود المدخن والعنبر الذهبي يمنحك حضوراً لا يُنسى في كل أمسية" data-brand="دار العود" data-style="luxury" data-dialect="fusha">عطر فاخر</button>
+                <button type="button" class="chip" data-idea="إسبريسو مختص محمص طازجاً يوقظ حواسك بكريما غنية ورائحة تأسر الصباح" data-brand="محمصة سَمر" data-style="energetic" data-dialect="gulf">قهوة مختصة</button>
+                <button type="button" class="chip" data-idea="سماعات لاسلكية من التيتانيوم بعزل ضوضاء ذكي وصوت نقي يرافقك أينما كنت" data-brand="مِدار" data-style="modern_tech" data-dialect="fusha">سماعات تقنية</button>
+                <button type="button" class="chip" data-idea="استوديو تصميم معماري يحوّل المساحات اليومية إلى لوحات هادئة مفعمة بالضوء الطبيعي" data-brand="أثَر" data-style="warm_story" data-dialect="egyptian">تصميم داخلي</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="brand-input">اسم العلامة (اختياري)</label>
+                <input id="brand-input" type="text" placeholder="مثال: دار العود" />
+              </div>
+              <div class="field">
+                <label for="cta-input">الدعوة للإجراء</label>
+                <input id="cta-input" type="text" placeholder="اطلب الآن" />
+              </div>
+            </div>
+
+            <!-- Aspect Ratio Selector -->
+            <div class="field">
+              <label>مقاس الفيديو</label>
+              <div class="ratio-group" role="radiogroup" aria-label="مقاس الفيديو">
+                <button type="button" class="ratio-btn active" data-ratio="9:16">
+                  <span class="ratio-frame r-9-16"></span>
+                  <span>9:16</span>
+                  <small>ريلز / تيك توك</small>
+                </button>
+                <button type="button" class="ratio-btn" data-ratio="16:9">
+                  <span class="ratio-frame r-16-9"></span>
+                  <span>16:9</span>
+                  <small>يوتيوب / عرضي</small>
+                </button>
+                <button type="button" class="ratio-btn" data-ratio="1:1">
+                  <span class="ratio-frame r-1-1"></span>
+                  <span>1:1</span>
+                  <small>إنستغرام</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Visual Style -->
+            <div class="field">
+              <label>الأسلوب الإعلاني</label>
+              <div class="style-grid" role="radiogroup" aria-label="الأسلوب الإعلاني">
+                <button type="button" class="style-btn active" data-style="luxury">سينمائي فاخر</button>
+                <button type="button" class="style-btn" data-style="energetic">سريع وحماسي</button>
+                <button type="button" class="style-btn" data-style="modern_tech">تقني عصري</button>
+                <button type="button" class="style-btn" data-style="warm_story">قصصي دافئ</button>
+              </div>
+            </div>
+
+            <!-- Voice Dialect & Duration -->
+            <div class="field-row">
+              <div class="field">
+                <label for="dialect-select">لهجة التعليق الصوتي</label>
+                <select id="dialect-select">
+                  <option value="fusha">فصحى إعلانية (رجالي)</option>
+                  <option value="fusha_female">فصحى إعلانية (نسائي)</option>
+                  <option value="gulf">خليجي راقٍ</option>
+                  <option value="egyptian">مصري جذاب</option>
+                  <option value="levantine">شامي دافئ</option>
+                  <option value="maghrebi">مغاربي / ليبي</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="duration-select">المدة التقريبية</label>
+                <select id="duration-select">
+                  <option value="15">15 ثانية (3 مشاهد)</option>
+                  <option value="22" selected>22 ثانية (4 مشاهد)</option>
+                  <option value="30">30 ثانية (4 مشاهد)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Modular Engine Mix Accordion -->
+            <details class="engine-mix-box">
+              <summary>
+                <span>تخصيص المحركات (صوت من برنامج وفيديو من آخر)</span>
+                <span class="chev" aria-hidden="true">▾</span>
+              </summary>
+              <div class="engine-mix-body">
+                <div class="field">
+                  <label for="pref-script">محرك السيناريو</label>
+                  <select id="pref-script">
+                    <option value="">تلقائي حسب الأولوية</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pref-voice">محرك الصوت</label>
+                  <select id="pref-voice">
+                    <option value="">تلقائي حسب الأولوية</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pref-visual">محرك الفيديو والمشاهد</label>
+                  <select id="pref-visual">
+                    <option value="">تلقائي حسب الأولوية</option>
+                  </select>
+                </div>
+                <div class="toggles-row">
+                  <label class="switch-row">
+                    <input id="opt-music" type="checkbox" checked />
+                    <span>موسيقى خلفية</span>
+                  </label>
+                  <label class="switch-row">
+                    <input id="opt-captions" type="checkbox" checked />
+                    <span>ترجمة عربية</span>
+                  </label>
+                </div>
+              </div>
+            </details>
+
+            <label class="fallback-toggle">
+              <input id="opt-fallback" type="checkbox" checked />
+              <span>التبديل التلقائي للبديل المجاني عند نفاد الرصيد</span>
+            </label>
+
+            <button id="generate-btn" type="submit" class="primary-cta">
+              <span class="cta-label">إنتاج الإعلان الكامل</span>
+              <span class="cta-arrow" aria-hidden="true">←</span>
+            </button>
+          </form>
+        </aside>
+
+        <!-- Center Stage: Monitor + Live Pipeline + Timeline -->
+        <section class="stage-area" aria-label="معاينة الإعلان والمسار الزمني">
+          <!-- Stage Header Bar -->
+          <div class="stage-bar">
+            <div class="stage-meta">
+              <span id="stage-title" class="stage-title">مساحة المعاينة</span>
+              <span id="stage-badges" class="stage-badges"></span>
+            </div>
+            <div class="stage-actions">
+              <a id="download-btn" class="secondary-btn hidden" href="#" download>
+                تحميل MP4
+              </a>
+            </div>
+          </div>
+
+          <!-- Cinema Monitor Viewport -->
+          <div class="monitor-shell">
+            <div class="monitor-backdrop" aria-hidden="true"></div>
+            <div id="monitor-frame" class="monitor-frame ratio-9-16">
+              <!-- Empty Showcase State -->
+              <div id="showcase-state" class="showcase-state">
+                <img id="showcase-img" src="/static/assets/luxury_perfume.jpg" alt="نموذج إعلان سينمائي" />
+                <div class="showcase-scrim"></div>
+                <div class="showcase-overlay">
+                  <div class="showcase-kicker">جاهز للإنتاج</div>
+                  <div class="showcase-headline">فكرتك ← سيناريو + صوت + فيديو + مونتاج</div>
+                  <div class="showcase-engines">
+                    <span>ElevenLabs</span>
+                    <span class="sep">·</span>
+                    <span>Edge-TTS</span>
+                    <span class="sep">·</span>
+                    <span>Gemini</span>
+                    <span class="sep">·</span>
+                    <span>FFmpeg</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Rendering Overlay -->
+              <div id="render-state" class="render-state hidden">
+                <div class="render-ring">
+                  <svg viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="34" class="ring-track" />
+                    <circle id="ring-progress" cx="40" cy="40" r="34" class="ring-fill" />
+                  </svg>
+                  <span id="render-percent" class="ring-text">0%</span>
+                </div>
+                <div id="render-message" class="render-message">جارٍ تجهيز خط الإنتاج…</div>
+                <div class="render-steps" id="render-steps">
+                  <span data-step="script">السيناريو</span>
+                  <span data-step="voice">الصوت</span>
+                  <span data-step="visual">المرئيات</span>
+                  <span data-step="music">الموسيقى</span>
+                  <span data-step="assembly">الدمج</span>
+                </div>
+              </div>
+
+              <!-- Real Final Video Player -->
+              <video id="result-video" class="result-video hidden" controls playsinline></video>
+            </div>
+          </div>
+
+          <!-- Multi-Track Timeline Filmstrip -->
+          <div class="timeline-panel" id="timeline-panel">
+            <div class="timeline-head">
+              <span>المسار الزمني متعدد المحركات</span>
+              <span id="timeline-timecode" class="mono">00:00.0</span>
+            </div>
+
+            <div id="timeline-empty" class="timeline-empty">
+              بعد إنتاج الإعلان ستظهر هنا طبقات الفيديو، الصوت، والموسيقى منفصلة مع اسم المحرك المستخدم في كل طبقة.
+            </div>
+
+            <div id="timeline-tracks" class="timeline-tracks hidden">
+              <div class="track-row">
+                <div class="track-label">المرئيات</div>
+                <div id="track-visuals" class="track-lane"></div>
+              </div>
+              <div class="track-row">
+                <div class="track-label">الصوت</div>
+                <div id="track-audio" class="track-lane"></div>
+              </div>
+              <div class="track-row">
+                <div class="track-label">الموسيقى</div>
+                <div id="track-music" class="track-lane"></div>
+              </div>
+            </div>
+
+            <!-- Selected Scene Inspector -->
+            <div id="scene-inspector" class="scene-inspector hidden">
+              <div class="inspector-head">
+                <strong id="insp-title">مشهد 1</strong>
+                <div class="inspector-meta">
+                  <span id="insp-voice-engine" class="meta-chip"></span>
+                  <span id="insp-visual-engine" class="meta-chip"></span>
+                  <span id="insp-duration" class="mono"></span>
+                  <button type="button" id="insp-play-audio" class="mini-btn">استماع للصوت</button>
+                </div>
+              </div>
+              <p id="insp-narration" class="insp-narration"></p>
+            </div>
+
+            <!-- Live Fallback Router Log -->
+            <div id="fallback-log-box" class="fallback-log-box hidden">
+              <div class="fallback-log-head">سجل الموجّه الذكي والتبديل التلقائي</div>
+              <ul id="fallback-log-list" class="fallback-log-list"></ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ LIBRARY VIEW ═══════════════════ -->
+    <section id="view-library" class="view" aria-label="مكتبة الإعلانات المنتجة">
+      <div class="page-wrap">
+        <div class="page-head">
+          <div>
+            <h2>مكتبة الإعلانات</h2>
+            <p>جميع الإعلانات الجاهزة للعرض والتحميل، مع تفاصيل المحركات التي أُنتجت بها.</p>
+          </div>
+          <button type="button" id="new-ad-from-lib" class="secondary-btn">إنتاج إعلان جديد</button>
+        </div>
+        <div id="library-grid" class="library-grid"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ ENGINES & FALLBACK ROUTER VIEW ═══════════════════ -->
+    <section id="view-engines" class="view" aria-label="إدارة المحركات والتبديل التلقائي">
+      <div class="page-wrap">
+        <div class="page-head">
+          <div>
+            <h2>محركات الذكاء والموجّه التلقائي</h2>
+            <p>رتّب أولوية المحركات لكل مرحلة. عند نفاد الرصيد أو غياب المفتاح، ينتقل التطبيق تلقائياً للمحرك التالي دون توقف.</p>
+          </div>
+          <label class="fallback-toggle compact">
+            <input id="global-fallback-toggle" type="checkbox" checked />
+            <span>التبديل التلقائي مفعّل</span>
+          </label>
+        </div>
+
+        <div id="engines-grid" class="engines-grid"></div>
+
+        <div class="keys-section">
+          <div class="keys-head">
+            <h3>مفاتيح الخدمات الاحترافية (API Keys)</h3>
+            <p>تُحفظ محلياً فقط ولا تظهر كاملةً بعد الحفظ. بدون مفاتيح، يعمل الاستوديو فوراً عبر البدائل المجانية.</p>
+          </div>
+          <div id="keys-grid" class="keys-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <audio id="scene-audio-player" hidden></audio>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

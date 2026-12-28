@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+data/settings.json
+data/projects/
+.DS_Store
