@@ -150,6 +150,11 @@ async def run_ad_pipeline(
 
     # ── Stage 5: FFmpeg Final Multi-Track Assembly ───────────────────────────
     await notify("assembly", 86, "دمج الفيديو + الصوت + الموسيقى + النصوص العربية عبر FFmpeg…")
+
+    async def on_scene_render(idx: int, total: int) -> None:
+        pct = 86 + int((idx / max(total, 1)) * 11)
+        await notify("assembly", pct, f"دمج المشهد {idx}/{total} مع الصوت والترجمة…")
+
     final_mp4, final_duration = await assemble_final_ad(
         script=script,
         scenes=script.scenes,
@@ -157,6 +162,7 @@ async def run_ad_pipeline(
         job_dir=job_dir,
         music_path=music_path,
         include_captions=req.include_captions,
+        on_scene=on_scene_render,
     )
 
     first_preview = script.scenes[0].preview_image_url if script.scenes else None

@@ -23,10 +23,10 @@ from app.providers.base import (
 
 def dimensions_for_ratio(aspect_ratio: str) -> Tuple[int, int]:
     if aspect_ratio == "16:9":
-        return (1280, 720)
+        return (960, 540)
     if aspect_ratio == "1:1":
-        return (1080, 1080)
-    return (720, 1280)  # 9:16 Reels / TikTok / Shorts
+        return (640, 640)
+    return (540, 960)  # 9:16 Reels / TikTok / Shorts (crisp HD, low RAM)
 
 
 def _pick_curated_asset(scene: SceneSpec, style: str) -> Path | None:

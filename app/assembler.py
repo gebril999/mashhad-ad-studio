@@ -179,23 +179,21 @@ def _render_scene_segment(
     out_mp4: Path,
     width: int,
     height: int,
-    fps: int = 24,
+    fps: int = 15,
 ) -> float:
-    """Render one scene combining visual source + voiceover audio + caption overlay."""
+    """Render one scene with ultra-low RAM & fast encoding suitable for 512MB containers."""
     duration = max(2.8, float(scene.audio_duration or scene.duration_hint or 4.5) + 0.45)
-    frames = max(int(duration * fps), fps * 2)
+    fade_out_st = max(0.4, duration - 0.35)
 
     if scene.visual_kind == "video" and scene.visual_path and Path(scene.visual_path).exists():
-        # Combine stock/AI video clip + overlay + voiceover
         vf = (
             f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
             f"crop={width}:{height},setsar=1,fps={fps},"
-            f"eq=contrast=1.06:saturation=0.92:brightness=-0.04,"
-            f"fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.5, duration - 0.35):.2f}:d=0.35[bg];"
+            f"fade=t=in:st=0:d=0.3,fade=t=out:st={fade_out_st:.2f}:d=0.3[bg];"
             f"[bg][1:v]overlay=0:0:format=auto[v]"
         )
         cmd = [
-            "ffmpeg", "-y",
+            "ffmpeg", "-y", "-nostdin", "-loglevel", "error",
             "-stream_loop", "-1", "-i", str(scene.visual_path),
             "-i", str(overlay_png),
             "-i", str(scene.audio_path),
@@ -203,45 +201,39 @@ def _render_scene_segment(
             "-map", "[v]", "-map", "2:a",
             "-af", f"apad=whole_dur={duration:.2f}",
             "-t", f"{duration:.2f}",
-            "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-crf", "22",
-            "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
+            "-threads", "1",
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-crf", "26",
+            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
             str(out_mp4),
         ]
     else:
-        # Smooth Ken Burns motion on cinema still + crisp Arabic overlay + voiceover
-        if scene.index % 2 == 1:
-            z_expr = "min(zoom+0.0012,1.10)"
-            x_expr = "iw/2-(iw/zoom/2)"
-            y_expr = "ih/2-(ih/zoom/2)"
-        else:
-            z_expr = "if(eq(on,1),1.10,max(1.0,zoom-0.0011))"
-            x_expr = "iw/2-(iw/zoom/2)"
-            y_expr = "ih/2-(ih/zoom/2)"
-
-        # Oversample slightly before zoompan for silky-smooth sub-pixel motion
-        up_w, up_h = int(width * 1.15), int(height * 1.15)
+        # Fast still-image composite with clean fade transitions (zero zoompan OOM spikes)
         vf = (
-            f"[0:v]scale={up_w}:{up_h}:force_original_aspect_ratio=increase,"
-            f"crop={up_w}:{up_h},"
-            f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':d={frames}:s={width}x{height}:fps={fps},"
-            f"setsar=1,fade=t=in:st=0:d=0.35,fade=t=out:st={max(0.5, duration - 0.35):.2f}:d=0.35[bg];"
+            f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},setsar=1,"
+            f"fade=t=in:st=0:d=0.3,fade=t=out:st={fade_out_st:.2f}:d=0.3[bg];"
             f"[bg][1:v]overlay=0:0:format=auto[v]"
         )
         cmd = [
-            "ffmpeg", "-y",
-            "-loop", "1", "-i", str(scene.visual_path),
+            "ffmpeg", "-y", "-nostdin", "-loglevel", "error",
+            "-loop", "1", "-framerate", str(fps), "-i", str(scene.visual_path),
             "-i", str(overlay_png),
             "-i", str(scene.audio_path),
             "-filter_complex", vf,
             "-map", "[v]", "-map", "2:a",
             "-af", f"apad=whole_dur={duration:.2f}",
             "-t", f"{duration:.2f}",
-            "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-crf", "22",
-            "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
+            "-r", str(fps),
+            "-threads", "1",
+            "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage",
+            "-pix_fmt", "yuv420p", "-crf", "25",
+            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
             str(out_mp4),
         ]
 
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True)
+    res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=120)
+    if res.returncode != 0:
+        raise RuntimeError(f"FFmpeg scene {scene.index} failed: {res.stderr.strip()[:240]}")
     return duration
 
 
@@ -252,6 +244,7 @@ async def assemble_final_ad(
     job_dir: Path,
     music_path: Optional[Path],
     include_captions: bool,
+    on_scene=None,
 ) -> Tuple[Path, float]:
     """Assemble all scenes + voiceover tracks + ambient music into a final polished MP4."""
     width, height = dimensions_for_ratio(aspect_ratio)
@@ -259,6 +252,8 @@ async def assemble_final_ad(
     total_duration = 0.0
 
     for idx, scene in enumerate(scenes):
+        if on_scene is not None:
+            await on_scene(idx + 1, len(scenes))
         overlay_png = job_dir / f"overlay_{scene.index}.png"
         await asyncio.to_thread(
             _render_caption_overlay,
@@ -284,23 +279,26 @@ async def assemble_final_ad(
     )
 
     joined_mp4 = job_dir / "joined.mp4"
-    await asyncio.to_thread(
+    c_res = await asyncio.to_thread(
         subprocess.run,
         [
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+            "ffmpeg", "-y", "-nostdin", "-loglevel", "error",
+            "-f", "concat", "-safe", "0", "-i", str(concat_list),
             "-c", "copy", str(joined_mp4),
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
-        check=True,
+        text=True,
+        timeout=60,
     )
+    if c_res.returncode != 0:
+        raise RuntimeError(f"FFmpeg concat failed: {c_res.stderr.strip()[:240]}")
 
     final_mp4 = job_dir / "final_ad.mp4"
     if music_path and music_path.exists():
-        # Mix voiceover cleanly on top of soft ambient music with smooth fade-out
         fade_start = max(0.5, total_duration - 1.8)
         cmd = [
-            "ffmpeg", "-y",
+            "ffmpeg", "-y", "-nostdin", "-loglevel", "error",
             "-i", str(joined_mp4),
             "-stream_loop", "-1", "-i", str(music_path),
             "-filter_complex",
@@ -309,23 +307,30 @@ async def assemble_final_ad(
                 f"[0:a][m]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[a]"
             ),
             "-map", "0:v", "-map", "[a]",
+            "-threads", "1",
             "-c:v", "copy",
-            "-c:a", "aac", "-b:a", "192k",
+            "-c:a", "aac", "-b:a", "128k",
             "-movflags", "+faststart",
             str(final_mp4),
         ]
-        await asyncio.to_thread(subprocess.run, cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True)
     else:
-        await asyncio.to_thread(
-            subprocess.run,
-            [
-                "ffmpeg", "-y", "-i", str(joined_mp4),
-                "-c", "copy", "-movflags", "+faststart", str(final_mp4),
-            ],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            check=True,
-        )
+        cmd = [
+            "ffmpeg", "-y", "-nostdin", "-loglevel", "error",
+            "-i", str(joined_mp4),
+            "-c", "copy", "-movflags", "+faststart", str(final_mp4),
+        ]
+    m_res = await asyncio.to_thread(
+        subprocess.run, cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=60
+    )
+    if m_res.returncode != 0:
+        raise RuntimeError(f"FFmpeg mix failed: {m_res.stderr.strip()[:240]}")
 
+    # Free temporary intermediate files to keep container disk/memory lean
     joined_mp4.unlink(missing_ok=True)
+    concat_list.unlink(missing_ok=True)
+    for seg in segment_paths:
+        seg.unlink(missing_ok=True)
+    for ov in job_dir.glob("overlay_*.png"):
+        ov.unlink(missing_ok=True)
+
     return final_mp4, round(total_duration, 2)

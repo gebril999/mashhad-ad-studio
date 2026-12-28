@@ -99,7 +99,11 @@ async def generate_ad_stream(req: AdRequest) -> StreamingResponse:
     async def event_generator() -> AsyncGenerator[str, None]:
         try:
             while True:
-                item = await queue.get()
+                try:
+                    item = await asyncio.wait_for(queue.get(), timeout=5.0)
+                except asyncio.TimeoutError:
+                    yield ": keep-alive\n\n"
+                    continue
                 if item is None:
                     break
                 yield f"data: {json.dumps(item, ensure_ascii=False)}\n\n"
